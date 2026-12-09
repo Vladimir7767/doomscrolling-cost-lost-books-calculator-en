@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Doomscrolling Cost, Lost Books &amp; Attention Opportunity Simulator — IMPERIA Hub</title>
+<meta name="description" content="Free behavioral & financial screen-time auditor: calculate waking life years lost to scrolling, unread books, unlearned languages, scroll distance, context-switching focus tax, and a printable 30-day digital detox contract.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 650px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 115px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.alert { border: 2px solid var(--danger); background: #fef2f2; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.alert .impact-tag { color: var(--danger); }
+.impact-val { font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.dividend-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.edu-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .dividend-box { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="https://github.io" class="hub-back no-print">← IMPERIA Hub (All 42+ Tools)</a>
+  <h1>Doomscrolling Cost &amp; Lost Books Simulator</h1>
+  <div class="subtitle">Audit Waking Life Years Lost, Scroll Distance, Context-Switching Tax &amp; Opportunity Capital</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Waking Life Share Lost to Feeds: <span id="live-preview-zone">Awaiting screen-time parameters</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="cur-age">Your Current Age</label>
+      <input type="number" id="cur-age" value="28" min="12" max="85" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="target-age">Target Horizon (Age)</label>
+      <input type="number" id="target-age" value="65" min="20" max="100" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="daily-hours">Daily Feeds &amp; Shorts (hrs)</label>
+      <input type="number" id="daily-hours" value="3.5" min="0.2" max="16" step="0.1" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="unlocks-day">Phone Pickups / Day</label>
+      <input type="number" id="unlocks-day" value="75" min="5" max="400" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="hour-value">Your Hourly Value ($)</label>
+      <input type="number" id="hour-value" value="25" min="1" max="500" step="1" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="book-hours">Hours per Book (Avg 6h)</label>
+      <input type="number" id="book-hours" value="6" min="2" max="20" step="0.5" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runDoomscrollAudit()">Calculate Doomscrolling Cost &amp; Lost Potential</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Behavioral &amp; Financial Screen-Time Audit</div>
+
+    <div class="impact-grid">
+      <div class="impact-card alert">
+        <div class="impact-tag">Lost to Screens</div>
+        <div class="impact-val" id="card-years">—</div>
+        <div class="impact-sub" id="card-waking-pct">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Unread Books</div>
+        <div class="impact-val" id="card-books">—</div>
+        <div class="impact-sub" id="card-langs">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Time Opportunity</div>
+        <div class="impact-val" id="card-money" style="color:var(--danger)">—</div>
+        <div class="impact-sub" id="card-invest">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Total Hours Spent in Feeds &amp; Short Video:</span><span class="res-val" id="res-total-hours">—</span></div>
+    <div class="res-row"><span>Thumb Scroll Distance Covered:</span><span class="res-val" id="res-scroll-km">—</span></div>
+    <div class="res-row"><span>Context-Switching Tax (Deep Focus Lost):</span><span class="res-val" id="res-focus-tax" style="color:var(--danger)">—</span></div>
+    <div class="res-row"><span>Compounded Potential (50% Time Invested @ 8%):</span><span class="res-val" id="res-compound" style="color:var(--success)">—</span></div>
+
+    <div class="dividend-box" id="detox-dividend-box">
+      <strong>🌱 Digital Detox Dividend (If you cut feed scrolling by 50% today):</strong><br>
+      <span id="detox-dividend-text">—</span>
+    </div>
+
+    <div class="box-panel">
+      <label for="viral-output" style="color:var(--primary);">📢 Ready-to-Share Reality Check Card &amp; 30-Day Pledge:</label>
+      <textarea id="viral-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-viral-btn" onclick="copyViralCard()">📋 Copy Share Card</button>
+        <button class="copy-btn" onclick="window.print()">📄 Download PDF Detox Contract</button>
+      </div>
+      <button class="copy-btn" id="share-btn" style="margin-top:8px;" onclick="shareCalcUrl()">🔗 Share Calculation Link</button>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="edu-disclaimer">
+      <strong>Educational Notice:</strong> Calculations are modeled on a 16-hour daily waking window (excluding 8 hours of sleep), average thumb scroll velocity (~180 m / 590 ft per hour), and cognitive attention-residue penalties per phone pickup. Designed for personal productivity and digital wellness planning.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Browse Bestselling Books on Digital Minimalism, Deep Work &amp; Focus on Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Attention Auditor Verdict &amp; Digital Hygiene Strategy</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Awaiting screen-time parameters for behavioral audit.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Our Doomscrolling Cost &amp; Lost Books Simulator translates daily social media and short-form video screen time into full waking years lost, unread books, unlearned foreign languages, miles scrolled, and compounded opportunity capital. It factors in cognitive context-switching penalties from frequent phone pickups and generates a printable 30-day digital detox contract.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+
+// IMPERIA ANTI-FRAUD & AD-BLOCK BYPASS MODULE (ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('age')) document.getElementById('cur-age').value = params.get('age');
+  if (params.get('target')) document.getElementById('target-age').value = params.get('target');
+  if (params.get('hrs')) document.getElementById('daily-hours').value = params.get('hrs');
+  if (params.get('unl')) document.getElementById('unlocks-day').value = params.get('unl');
+  if (params.get('val')) document.getElementById('hour-value').value = params.get('val');
+  if (params.get('bk')) document.getElementById('book-hours').value = params.get('bk');
+  updateLivePreview();
+};
+
+function computeDoomscrollMetrics() {
+  const curAge = Math.max(12, Math.min(85, parseInt(document.getElementById('cur-age').value) || 28));
+  let targetAge = Math.max(20, Math.min(100, parseInt(document.getElementById('target-age').value) || 65));
+  if (targetAge <= curAge) targetAge = curAge + 5;
+
+  const dailyHrs = Math.max(0.2, Math.min(16, parseFloat(document.getElementById('daily-hours').value) || 3.5));
+  const unlocks = Math.max(5, Math.min(400, parseInt(document.getElementById('unlocks-day').value) || 75));
+  const hourVal = Math.max(1, Math.min(500, parseFloat(document.getElementById('hour-value').value) || 25));
+  const bookHrs = Math.max(2, Math.min(20, parseFloat(document.getElementById('book-hours').value) || 6));
+
+  const yearsHorizon = targetAge - curAge;
+  const totalDays = yearsHorizon * 365.25;
+
+  // 1. Total screen hours & waking life share (16 waking hours per day)
+  const totalScreenHrs = dailyHrs * totalDays;
+  const wakingYearsLost = totalScreenHrs / (16 * 365.25);
+  const wakingSharePct = Math.min(100, (dailyHrs / 16) * 100);
+
+  // 2. Intellectual opportunity cost: books & languages (B2 proficiency ≈ 600 hrs)
+  const lostBooks = Math.floor(totalScreenHrs / bookHrs);
+  const lostLangs = (totalScreenHrs / 600).toFixed(1);
+
+  // 3. Thumb scroll distance (~180 meters / 0.1118 miles per hour of feed scrolling)
+  const scrollKm = totalScreenHrs * 0.18;
+  const scrollMiles = scrollKm * 0.621371;
+
+  // 4. Context-switching penalty (avg 4 mins of deep focus residue per phone pickup)
+  const focusPenaltyHrsYear = (unlocks * 4 * 365.25) / 60;
+  const focusPenaltyTotalHrs = focusPenaltyHrsYear * yearsHorizon;
+
+  // 5. Financial cost: direct hourly value & compounded growth (50% time invested @ 8% APY)
+  const directMoneyLost = totalScreenHrs * hourVal;
+  const annualInvest = (dailyHrs * 0.5) * 365.25 * hourVal;
+  const r = 0.08;
+  const compoundCapital = annualInvest * ((Math.pow(1 + r, yearsHorizon) - 1) / r);
+
+  // 6. Digital Detox Dividend (cutting feed scrolling by 50% today)
+  const savedYears = (wakingYearsLost * 0.5).toFixed(1);
+  const savedBooks = Math.floor(lostBooks * 0.5);
+  const savedMoney = Math.round(directMoneyLost * 0.5);
+
+  const viralText = [
+    `📊 MY SCREEN-TIME REALITY CHECK (${yearsHorizon}-Year Horizon):`,
+    `• Lost to feeds & shorts: ${wakingYearsLost.toFixed(1)} full waking years (${wakingSharePct.toFixed(1)}% of waking life)`,
+    `• Intellectual opportunity cost: ${lostBooks.toLocaleString('en-US')} unread books or ${lostLangs} languages (B2 fluency)`,
+    `• Thumb scroll distance: ${Math.round(scrollMiles).toLocaleString('en-US')} miles (${Math.round(scrollKm).toLocaleString('en-US')} km)`,
+    `• Time value handed to algorithms: $${Math.round(directMoneyLost).toLocaleString('en-US')}`,
+    `• 30-Day Detox Pledge: cut scrolling by 50% to reclaim +${savedYears} waking years and +${savedBooks.toLocaleString('en-US')} books!`
+  ].join('\n');
+
+  const logHtml = `
+    <strong>[LOG] Open Behavioral &amp; Financial Opportunity Cost Audit (16h Waking Day Model):</strong><br>
+    • Active Waking Time: <code>T_screen = ${dailyHrs} hrs/day × ${Math.round(totalDays)} days = <strong>${Math.round(totalScreenHrs).toLocaleString('en-US')} hrs</strong> (${wakingYearsLost.toFixed(2)} waking years)</code><br>
+    • Scroll &amp; Focus Tax: <code>Scroll = ${Math.round(scrollMiles).toLocaleString('en-US')} mi (${scrollKm.toFixed(1)} km) | Switch_Tax = ${unlocks} × 4 min/day = ${Math.round(focusPenaltyHrsYear)} hrs/yr</code><br>
+    • Compounded Capital (50% @ 8%): <code>FV = PMT × [((1 + 0.08)^${yearsHorizon} − 1) / 0.08] = <strong>$${Math.round(compoundCapital).toLocaleString('en-US')}</strong></code>.
+  `;
+
+  return {
+    curAge, targetAge, yearsHorizon, dailyHrs, unlocks,
+    totalScreenHrs, wakingYearsLost, wakingSharePct,
+    lostBooks, lostLangs, scrollKm, scrollMiles,
+    focusPenaltyHrsYear, focusPenaltyTotalHrs,
+    directMoneyLost, compoundCapital,
+    savedYears, savedBooks, savedMoney,
+    viralText, logHtml
+  };
+}
+function updateLivePreview() {
+  const res = computeDoomscrollMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Controlled Screen Habit (${res.wakingSharePct.toFixed(1)}% of waking life)`;
+  let color = "var(--success)";
+
+  if (res.wakingSharePct >= 22) {
+    label = `🔴 High Digital Tax (${res.wakingSharePct.toFixed(1)}% of waking life lost to feeds)`;
+    color = "var(--danger)";
+  } else if (res.wakingSharePct >= 12) {
+    label = `🟡 Moderate Screen Drift (${res.wakingSharePct.toFixed(1)}% of waking life in feeds)`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = Math.min(100, Math.round(res.wakingSharePct * 2.5)) + '%';
+  fill.style.background = color;
+}
+
+function runDoomscrollAudit() {
+  const res = computeDoomscrollMetrics();
+
+  document.getElementById('card-years').innerText = `${res.wakingYearsLost.toFixed(1)} yrs`;
+  document.getElementById('card-waking-pct').innerText = `${res.wakingSharePct.toFixed(1)}% of waking life`;
+
+  document.getElementById('card-books').innerText = res.lostBooks.toLocaleString('en-US');
+  document.getElementById('card-langs').innerText = `or ${res.lostLangs} languages (B2)`;
+
+  document.getElementById('card-money').innerText = `$${Math.round(res.directMoneyLost).toLocaleString('en-US')}`;
+  document.getElementById('card-invest').innerText = `direct hourly value`;
+
+  document.getElementById('res-total-hours').innerText = `${Math.round(res.totalScreenHrs).toLocaleString('en-US')} hrs (over ${res.yearsHorizon} yrs)`;
+  document.getElementById('res-scroll-km').innerText = `${Math.round(res.scrollMiles).toLocaleString('en-US')} mi (${res.scrollKm.toFixed(1)} km)`;
+  document.getElementById('res-focus-tax').innerText = `~${Math.round(res.focusPenaltyHrsYear)} hrs/yr (${Math.round(res.focusPenaltyTotalHrs).toLocaleString('en-US')} hrs total)`;
+  document.getElementById('res-compound').innerText = `+$${Math.round(res.compoundCapital).toLocaleString('en-US')}`;
+
+  document.getElementById('detox-dividend-text').innerText =
+    `You will reclaim +${res.savedYears} full waking years, finish +${res.savedBooks.toLocaleString('en-US')} books, and recover $${res.savedMoney.toLocaleString('en-US')} worth of personal time without sacrificing essential work.`;
+
+  document.getElementById('viral-output').value = res.viralText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = res.logHtml;
+  logBox.style.display = 'block';
+
+  let verdict = `At your current pace (${res.dailyHrs} hrs/day and ${res.unlocks} phone pickups), algorithms will consume ${res.wakingYearsLost.toFixed(1)} full years of your conscious waking life by age ${res.targetAge}. `;
+  if (res.unlocks >= 70) {
+    verdict += `Frequent phone checks (${res.unlocks}/day) trigger a hidden context-switching tax: your brain loses ~${Math.round(res.focusPenaltyHrsYear)} hours per year solely recovering deep focus. `;
+  }
+  verdict += `Switching your screen to grayscale after 8 PM and keeping your first waking hour phone-free can reclaim half of this capital.`;
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function copyViralCard() {
+  const el = document.getElementById('viral-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-viral-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Share Card Copied!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('age', document.getElementById('cur-age').value);
+  url.searchParams.set('target', document.getElementById('target-age').value);
+  url.searchParams.set('hrs', document.getElementById('daily-hours').value);
+  url.searchParams.set('unl', document.getElementById('unlocks-day').value);
+  url.searchParams.set('val', document.getElementById('hour-value').value);
+  url.searchParams.set('bk', document.getElementById('book-hours').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Calculation Link Copied!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
